@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>Sail</AssemblyName>
+    <RootNamespace>Sail</RootNamespace>
+    <LangVersion>9.0</LangVersion>
+  </PropertyGroup>
+  <!-- Listed one by one: the order of the files is part of a reproducible build. -->
+  <ItemGroup>
+    <Compile Include="Anchor.cs" />
+    <Compile Include="BattleDamage.cs" />
+    <Compile Include="Boats.cs" />
+    <Compile Include="Crew.cs" />
+    <Compile Include="Ground.cs" />
+    <Compile Include="Gusts.cs" />
+    <Compile Include="Handling.cs" />
+    <Compile Include="Model.cs" />
+    <Compile Include="Plugin.cs" />
+    <Compile Include="ProfileLoader.cs" />
+    <Compile Include="SailShip.cs" />
+    <Compile Include="Shadow.cs" />
+    <Compile Include="SinkGuard.cs" />
+    <Compile Include="Tow.cs" />
+    <Compile Include="Ui.cs" />
+    <Compile Include="WindMap.cs" />
+  </ItemGroup>
+</Project>
