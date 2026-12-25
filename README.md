@@ -3,7 +3,7 @@
 Sailing ships that sail: wind, canvas, crew, helm, anchors and towing for any Sea Power ship that carries a `[Sail]` profile.
 
 - **Steam Workshop:** https://steamcommunity.com/sharedfiles/filedetails/?id=3842349983
-- **Version:** 0.5.11
+- **Version:** 0.5.12
 - **Requires:** Anchor Chain
 - **Manual:** [docs/MANUAL.md](docs/MANUAL.md)
 
@@ -31,6 +31,7 @@ The DLL on the Workshop is the one this source gives. Its SHA-256:
 
 | Version | File | SHA-256 |
 |---|---|---|
+| 0.5.12 | `Sail.dll` | `2b7da071b7d9db34c78b402caa642e2d4f4de9204727610ba7135013b6eb738c` |
 | 0.5.11 | `Sail.dll` | `f0594f70eed77fb2f59b34e841f74d8f097a7765679fe10d23d7df7977d042dd` |
 
 ## License

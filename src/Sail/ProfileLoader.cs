@@ -99,6 +99,7 @@ namespace Sail
             p.LateralArea = F(get, "LateralArea", 0f); p.HullLift = F(get, "HullLift", p.HullLift); p.Windage = F(get, "Windage", 0f); p.TurningCircle = F(get, "TurningCircle", p.TurningCircle);
             p.Anchors = (int)F(get, "Anchors", p.DispT >= 300f ? 2f : 1f); p.CableM = F(get, "CableM", p.DispT >= 500f ? 200f : 150f); p.AnchorHoldKn = F(get, "AnchorHoldKn", 40f); p.WeighSec = F(get, "WeighSec", 90f); p.SpringSec = F(get, "SpringSec", 240f); p.GroundPoundPower = F(get, "GroundPoundPower", 1.6f);
             p.Boats = (int)F(get, "Boats", p.DispT < 800f ? 2f : p.DispT < 2500f ? 3f : 4f); p.BoatOars = (int)F(get, "BoatOars", 12f); p.BoatLowerSec = F(get, "BoatLowerSec", 300f); p.BoatLenM = F(get, "BoatLenM", p.DispT < 800f ? 8f : 9.5f);
+            p.Galley = (get("Galley") ?? "").Trim().Equals("true", StringComparison.OrdinalIgnoreCase);
             p.EngineDefaultOn = (get("EngineDefault") ?? "").Trim().Equals("on", StringComparison.OrdinalIgnoreCase);
             string gz = get("GZ");
             if (!string.IsNullOrWhiteSpace(gz))

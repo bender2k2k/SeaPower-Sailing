@@ -1,4 +1,4 @@
-# Sailing (Sail plugin 0.5.11) for Sea Power
+# Sailing (Sail plugin 0.5.12) for Sea Power
 
 Source code: https://github.com/bender2k2k/SeaPower-Sailing
 
@@ -200,6 +200,12 @@ New members for other plugins: `ClearForAction` (strike studding sails), `Anchor
 - Tacking is easier: quicker turn in stays, headsails aback swing the bow; missed stays only below 0.6 kn after 30 s.
 - Waypoint tolerance = 0.6 x turning circle x length, 120-450 m.
 - Boats: none in the water at the start; the AI hoists them out after 2 minutes of calm (< 3 kn) and recalls them after 30 s of breeze (> 5 kn). Kedging off: the kedge goes toward the deep water at the longest range (250-45 m) where it holds.
+
+### New in 0.5.12: galleys
+For ships that also carry the Galleys plugin (*Classical Trireme*): `Galley=True` in the `[Sail]` profile.
+- The oars are the "engine": `EngineOn` = oars out. Their speed comes from the rowers (`OarKn`: crew, fatigue, broken oars), and with a fair wind the sails add to it.
+- The masts can be lowered (`RigDown`): then no canvas can be set, the wind does not heel her and shot does not find the rig.
+- Everything else is as for the other sailing ships: gusts and squalls, leeway, heel, braced yards, torn sails, lost masts.
 
 ### New in 0.5.11: for fireships
 - `SailShip.CrewExempt`: no crew penalty on her handling (a fireship's skeleton crew still sails her).

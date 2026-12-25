@@ -23,7 +23,7 @@ namespace Sail
         Transform _wheel; Quaternion _wheelRest;
         readonly List<(Transform t, Quaternion rest, int side, int k)> _sweeps = new List<(Transform, Quaternion, int, int)>();
         float _sweepPhase;
-        public bool HasSweeps => _sweeps.Count > 0;
+        public bool HasSweeps => _sweeps.Count > 0 || P.Galley;
         public bool ManYards;
         public bool HasYardCrew => _crewYards.Count > 0;
         bool _crewNear = true; double _nextNear; float _shipLen;

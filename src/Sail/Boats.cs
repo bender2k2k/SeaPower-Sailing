@@ -293,6 +293,7 @@ namespace Sail
             if (enemy < 1500f) { if (Job == BoatJob.Towing || Job == BoatJob.Kedging || Job == BoatJob.Lowering) RecallBoats("Enemy close: boats recalled"); return; }
             if (Aground && Job == BoatJob.None) { if (DepthM() >= 0.85f * P.Draft) Kedge(); else _nextBoatAi = now + 600.0; return; }
             if (Anchored || Aground) return;
+            if (P.Galley) return;                            // her captain decides (Galleys)
             if (HasSweeps)
             {   // a small vessel with sweeps rows herself: out sweeps becalmed with an enemy in sight, in again with a breeze
                 if (!EngineOn && calm && ReqKn > 0.5f && enemy < 15000f) ToggleEngine();

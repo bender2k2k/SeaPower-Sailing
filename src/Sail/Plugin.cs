@@ -22,7 +22,7 @@ namespace Sail
     {
         public const string Guid = "com.silvio.seapower.sail";
         public const string Name = "Sail";
-        public const string Version = "0.5.11";
+        public const string Version = "0.5.12";
         internal static ManualLogSource L;
         internal static Harmony H;
         internal static ConfigEntry<float> GustStrength, SquallsPerHour, WhiteSquallsPer100Hours, HeelScale, CarryWay, TackLegMinutes, TackConfirmSeconds, MinTackKn, HelmLagSeconds, SailPatienceSeconds, CloseHauledMargin, SetSeconds, FurlSeconds, WindShadowMax;

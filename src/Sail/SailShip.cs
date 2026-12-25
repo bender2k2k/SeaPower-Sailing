@@ -15,6 +15,19 @@ namespace Sail
         public bool EngineOn;
         public bool SailsFurled;                       // all canvas in by order (under engine alone)
         public bool Capsized;
+        /// <summary>0.5.12, galleys: the speed her rowers can give her now (crew, fatigue, broken oars), kept up to date by the Galleys plugin.</summary>
+        public float OarKn = -1f;
+        /// <summary>0.5.12, galleys: the masts are down, or on their way up or down: no canvas, and the Galleys plugin poses the rig.</summary>
+        public bool RigDown;
+        public bool IsGalley => P.Galley;
+        /// <summary>0.5.12, galleys: the masts are up, with yards and sails in their places as the model has them: from here on the rig is worked here.</summary>
+        public void RigUp()
+        {
+            for (int i = 0; i < _yards.Count; i++) if (_yards[i].Item1 != null) _yards[i] = (_yards[i].Item1, _yards[i].Item1.localRotation);
+            foreach (var p in _parts) if (p.T != null) { p.Rest = p.T.localRotation; p.Scale = p.T.localScale; }
+            RigDown = false;
+        }
+        public bool MastLost(string mast) => _lostMasts.Contains(mast);
         float _baseMaxKn, _baseBackKn;
         // wind seen this frame
         public float TwsKn, BaseKn, Twa, AwaDeg, AwsKn; public int WindSide;
@@ -95,6 +108,7 @@ namespace Sail
             s._baseMaxKn = v.VP._maxForwardVelocityInKnots; s._baseBackKn = v.VP._maxBackwardVelocityInKnots;
             s.EngineOn = p.EngineDefaultOn;
             if (p.EngineMaxKn <= 0f) p.EngineMaxKn = s._baseMaxKn;
+            if (p.Galley) { s.OarKn = p.EngineMaxKn; s.SailsFurled = s.EngineOn; s.RigDown = true; }      // met under oars: her canvas is in
             s.FindLooks();
             var vp = u._obp._visibleObjectsParent != null ? u._obp._visibleObjectsParent.transform : (u._obp._lod0Parent != null ? u._obp._lod0Parent.transform : null);
             if (vp != null && vp != ((Component)u).transform) { s._vis = vp; s._visRest = vp.localRotation; }
@@ -177,6 +191,11 @@ namespace Sail
                     int i = At(n, key); if (i < 0) continue;
                     string mast = n.Substring(i + key.Length); int us = mast.IndexOf('_'); if (us >= 0) mast = mast.Substring(0, us);
                     _mastParts.Add((t, mast, wreck)); hit = true;
+                }
+                if (!hit && P.Galley && n.EndsWith("_mast"))
+                {   // ..._<mast>_mast: a pole mast, carried away whole
+                    string mast = n.Substring(0, n.Length - 5); mast = mast.Substring(mast.LastIndexOf('_') + 1);
+                    _mastParts.Add((t, mast, false)); hit = true;
                 }
                 if (!hit && At(n, "boom_") >= 0) { _booms.Add((t, t.localRotation)); hit = true; }
                 if (hit) taken.Add(t);
@@ -367,7 +386,7 @@ namespace Sail
             _studSide = WindSide;
             if (Man == Manoeuvre.Tacking) return;      // going about: the canvas stays as it is until she is round
             var want = new HashSet<SailGroup>();
-            if (ReqKn > 0.1f && !SailsFurled)
+            if (ReqKn > 0.1f && !SailsFurled && !RigDown)
                 foreach (var g in Phys.ChooseSails(P, BaseKn * Phys.KN, HelmTwa, ReqKn * Phys.KN, 1.3f, Flank)) want.Add(g);
             bool crippled = HullHarm() > 0.65f;                 // a wrecked ship sets no more canvas: what is aloft stays
             float patience = Mathf.Max(0f, Plugin.SailPatienceSeconds.Value);
@@ -544,8 +563,11 @@ namespace Sail
         {
             float tws = TwsKn * Phys.KN;
             float eng = EngineOn ? P.EnginePowerKW * 1000f / (HasSweeps ? Mathf.Clamp(CrewFactor, 0.7f, 2.5f) : 1f) : 0f;   // sweeps: men, not horses
+            float oars = Mathf.Max(0f, OarKn);
+            if (P.Galley && EngineOn) eng = P.EnginePowerKW * 1000f * Mathf.Pow(Mathf.Min(1.2f, oars / Mathf.Max(1f, P.EngineMaxKn)), 3f);   // the Galleys plugin has counted the crew
             float veq = Phys.Equilibrium(P, On(), tws, Twa, eng, out _) / Phys.KN;
-            if (EngineOn) veq = Mathf.Max(veq, P.EngineMaxKn / (HasSweeps ? Mathf.Clamp(CrewFactor, 0.7f, 2.5f) : 1f));
+            if (P.Galley && EngineOn) veq = SetShare() < 0.02f ? oars : Mathf.Max(veq, oars);
+            else if (EngineOn) veq = Mathf.Max(veq, P.EngineMaxKn / (HasSweeps ? Mathf.Clamp(CrewFactor, 0.7f, 2.5f) : 1f));
             if (Man == Manoeuvre.Tacking) veq = Mathf.Max(veq, _vMom / Phys.KN);
             // in irons, or wearing from a standstill: backed headsails make her pay off and gather a little way
             if (Man == Manoeuvre.InIrons || (Man == Manoeuvre.Wearing && Twa < 70f)) veq = Mathf.Max(veq, 1.5f);
@@ -567,7 +589,7 @@ namespace Sail
         {
             if (Capsized) return;
             float w = c.WantedVelocityInKnots;
-            if (Anchored || Aground || (Job == BoatJob.Kedging && _kedgePhase >= 1) || (TowedBy != null && TowedBy.Towing == Unit))
+            if (Anchored || (Aground && !(P.Galley && EngineOn && w < 0f)) || (Job == BoatJob.Kedging && _kedgePhase >= 1) || (TowedBy != null && TowedBy.Towing == Unit))
             {
                 if (Mathf.Abs(w) < 0.01f) return;                              // riding to her anchor, or aground: no way on her
                 _setWanted ??= HarmonyLib.AccessTools.PropertySetter(typeof(Compartments), nameof(Compartments.WantedVelocityInKnots));
@@ -606,6 +628,7 @@ namespace Sail
 
         public void ToggleSails()
         {
+            if (RigDown && SailsFurled) { Event("Her masts are down: step them first", true); return; }
             SailsFurled = !SailsFurled;
             if (!SailsFurled) ManYards = false;
             _wantSince.Clear(); _orderAt = GameTime.missionElapsedTime; _nextDecision = 0;
@@ -623,6 +646,7 @@ namespace Sail
         // ---------------------------------------------------------------- looks
         void Looks()
         {
+            if (RigDown) { CrewLooks(Quaternion.identity); return; }
             // yards braced to the apparent wind: square to it running, sharp up (35°) close-hauled; lee yardarms aft
             float brace = Mathf.Clamp((180f - AwaDeg) * 0.35f, 0f, 35f) * -WindSide;
             var turn = Quaternion.AngleAxis(brace, Vector3.up);
@@ -655,7 +679,7 @@ namespace Sail
                 bool on = wreck ? lost && WreckAlongside(mast) : !lost;
                 if (t.gameObject.activeSelf != on) t.gameObject.SetActive(on);
             }
-            foreach (var (t, mast, n) in _yardMast) { bool on = !(n >= 2 && _lostMasts.Contains(mast)); if (t.gameObject.activeSelf != on) t.gameObject.SetActive(on); }
+            foreach (var (t, mast, n) in _yardMast) { bool on = !((n >= 2 || P.Galley) && _lostMasts.Contains(mast)); if (t.gameObject.activeSelf != on) t.gameObject.SetActive(on); }
             CrewLooks(turn);
         }
 
@@ -699,7 +723,8 @@ namespace Sail
             string side = WindSide > 0 ? "starboard" : "port";
             string an = Aground ? "AGROUND" + (BoatStatus() is string bs0 ? ", " + bs0 : "") : AnchorStatus() ?? TowStatus() ?? BoatStatus();
             if (an != null) return $"{char.ToUpper(an[0])}{an.Substring(1)}, wind {TwsKn:0} kn{(SailsFurled ? "" : ", sails set")}";
-            if (SailsFurled) return $"Sails furled{(EngineOn ? ", under engine" : ", drifting")}, wind {TwsKn:0} kn {Twa:0}° {(WindSide > 0 ? "starboard" : "port")}";
+            if (RigDown) return $"Masts down{(EngineOn ? ", under oars" : ", oars in")}, wind {TwsKn:0} kn {Twa:0}° {(WindSide > 0 ? "starboard" : "port")}";
+            if (SailsFurled) return $"Sails furled{(EngineOn ? (HasSweeps ? ", under oars" : ", under engine") : ", drifting")}, wind {TwsKn:0} kn {Twa:0}° {(WindSide > 0 ? "starboard" : "port")}";
             string man = Man == Manoeuvre.Tacking ? ", tacking" : Man == Manoeuvre.Wearing ? ", wearing" : Man == Manoeuvre.InIrons ? ", IN IRONS" : BearingAway ? ", bearing away" : "";
             return $"Sail {set}/{P.Groups.Count} set, up to {CapKn:0.0} kn, heel {Phi * Phys.Deg:0}°, wind {TwsKn:0} kn {Twa:0}° {side}{man}";
         }

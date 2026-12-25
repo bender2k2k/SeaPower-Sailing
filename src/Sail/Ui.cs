@@ -60,7 +60,7 @@ namespace Sail
                 a.Add(Item(s.AutoSpring ? "Spring by the officers (at anchor): on (switch off)" : "Spring by the officers (at anchor): off (keep the nearest enemy abeam)", () => s.AutoSpring = !s.AutoSpring));
             if (s.P.EnginePowerKW > 0f)
                 m.Add(Item(s.HasSweeps ? (s.EngineOn ? "In sweeps (sail only)" : "Out sweeps (row)") : (s.EngineOn ? "Stop auxiliary engine (sail only)" : "Start auxiliary engine"), s.ToggleEngine));
-            m.Add(Item(s.SailsFurled ? "Make sail" : (s.EngineOn ? (s.HasSweeps ? "Furl all sails (sweeps only)" : "Furl all sails (engine only)") : "Furl all sails"), s.ToggleSails));
+            if (!s.RigDown) m.Add(Item(s.SailsFurled ? "Make sail" : (s.EngineOn ? (s.HasSweeps ? "Furl all sails (sweeps only)" : "Furl all sails (engine only)") : "Furl all sails"), s.ToggleSails));
             if (!s.Anchored)
             {
                 if (s.AnchorsReady > 0) m.Add(Item($"Let go anchor ({s.DepthM():0} m of water)", s.LetGo));
@@ -93,7 +93,7 @@ namespace Sail
             {
                 case SailShip.BoatJob.None:
                     if (!s.Anchored && !s.Aground && !s.HasSweeps) m.Add(Item("Boats: tow her (in a calm)", s.TowWithBoats));
-                    if (!s.Anchored) m.Add(Item(s.Aground ? "Boats: kedge her off (toward the deep water)" : "Boats: kedge her ahead", () => s.Kedge()));
+                    if (!s.Anchored && s.BoatsReady > 0) m.Add(Item(s.Aground ? "Boats: kedge her off (toward the deep water)" : "Boats: kedge her ahead", () => s.Kedge()));
                     break;
                 case SailShip.BoatJob.Towing:
                     m.Add(Item("Boats: fresh hands to the oars", s.RelieveRowers));

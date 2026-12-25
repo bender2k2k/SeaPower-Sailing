@@ -54,6 +54,8 @@ namespace Sail
         public float LateralArea, HullLift = 0.6f, Windage, TurningCircle = 4.5f;   // leeway and helm (Handling.cs)   // hull from her lines (no engine to calibrate)
         public float EnginePowerKW, EngineMaxKn;
         public bool EngineDefaultOn;
+        /// <summary>0.5.12: a galley. The oars are her engine (speed and state from the Galleys plugin), the masts can be lowered.</summary>
+        public bool Galley;
         public float CloseHauledDeg = 65f; // closest true wind angle the plugin will sail on
         public int Anchors = 2; public float CableM = 200f, AnchorHoldKn = 40f, WeighSec = 90f, SpringSec = 240f, GroundPoundPower = 1.6f;
         public int Boats = 0, BoatOars = 12; public float BoatLowerSec = 300f, BoatLenM = 0f;   // boats (Boats.cs): 0 = by her size   // ground tackle (Anchor.cs)

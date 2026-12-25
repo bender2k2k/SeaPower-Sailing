@@ -68,7 +68,7 @@ namespace Sail
 
         public void TakeHit(Vector3 world, float power, bool he, bool fuel, float radiusM, string what)
         {
-            if (Capsized || P.MastPos.Count == 0) return;
+            if (Capsized || RigDown || P.MastPos.Count == 0) return;
             var tr = ((Component)Unit).transform;
             Vector3 l = tr.InverseTransformPoint(world) * UNIT;            // metres: x starboard, y up from the waterline, z forward
             if (l.y < P.DeckHeight - 0.5f) return;                          // below the deck: the game's damage model
