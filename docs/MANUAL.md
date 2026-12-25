@@ -1,5 +1,7 @@
 # Sailing (Sail plugin 0.5.11) for Sea Power
 
+Source code: https://github.com/bender2k2k/SeaPower-Sailing
+
 Sailing ships that sail. The plugin works the canvas, the crew and the helm of any ship that carries a `[Sail]`
 profile: it sets or furls sails for the ordered speed and the wind, braces the yards, heels the ship, limits her
 speed to what the canvas gives, tacks or wears on its own when the order points into the wind, tears sails and
