@@ -10,10 +10,12 @@
     <Compile Include="BattleDamage.cs" />
     <Compile Include="Boats.cs" />
     <Compile Include="Crew.cs" />
+    <Compile Include="Flags.cs" />
     <Compile Include="Ground.cs" />
     <Compile Include="Gusts.cs" />
     <Compile Include="Handling.cs" />
     <Compile Include="Model.cs" />
+    <Compile Include="Paint.cs" />
     <Compile Include="Plugin.cs" />
     <Compile Include="ProfileLoader.cs" />
     <Compile Include="SailShip.cs" />

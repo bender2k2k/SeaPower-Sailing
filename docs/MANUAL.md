@@ -1,4 +1,4 @@
-# Sailing (Sail plugin 0.5.12) for Sea Power
+# Sailing (Sail plugin 0.5.14) for Sea Power
 
 Source code: https://github.com/bender2k2k/SeaPower-Sailing
 
@@ -10,8 +10,8 @@ carries away masts in squalls or under fire, and in a rare white squall can caps
 This mod contains **no ships**. Ships are separate mods that need this one: *Amerigo Vespucci*, the ships of the line and frigates of *Hearts of Oak*, and the packs *Hearts of Oak - Small Ships* and *Hearts of Oak - War of 1812* (which also need *Broadside* to fight).
 
 ## Install
-1. Subscribe to **Anchor Chain** and to this mod.
-2. In the Mods menu enable this mod **below Anchor Chain**, then fully restart the game.
+1. Subscribe to **Keel** (run `KeelSetup.exe` once from its folder; **Anchor Chain**, installed by hand, works too) and to this mod.
+2. In the Mods menu enable this mod **below Keel**, then fully restart the game.
 3. Subscribe to a sailing-ship mod and enable it too.
 
 Settings: `BepInEx\config\com.silvio.seapower.sail.cfg`. Log: `BepInEx\Sail.log`.
@@ -200,6 +200,15 @@ New members for other plugins: `ClearForAction` (strike studding sails), `Anchor
 - Tacking is easier: quicker turn in stays, headsails aback swing the bow; missed stays only below 0.6 kn after 30 s.
 - Waypoint tolerance = 0.6 x turning circle x length, 120-450 m.
 - Boats: none in the water at the start; the AI hoists them out after 2 minutes of calm (< 3 kn) and recalls them after 30 s of breeze (> 5 kn). Kedging off: the kedge goes toward the deep water at the longest range (250-45 m) where it holds.
+
+### New in 0.5.14: colours in the wind
+
+- The flag streams down the apparent wind, whatever her course: aft when close-hauled, over the lee side with the wind abeam, forward when she runs. In a calm it hangs along the staff; as it freshens it lifts and ripples faster.
+- It works on every sailing ship with a submodel called `Flag1` (or `flag...`), with no change to the model: the hoist is found from the mesh. A flag hoisted at the peak of a gaff (a submodel whose name contains `gaff`) swings with the gaff and goes with the mizzen.
+
+### New in 0.5.13: relief and fine textures
+
+- Ships whose folder holds a `..._relief.png` get true relief on planks, ropes and canvas, and smaller copies of the textures for the distance (config: `Performance / FineTextures`).
 
 ### New in 0.5.12: galleys
 For ships that also carry the Galleys plugin (*Classical Trireme*): `Galley=True` in the `[Sail]` profile.

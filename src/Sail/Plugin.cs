@@ -22,11 +22,11 @@ namespace Sail
     {
         public const string Guid = "com.silvio.seapower.sail";
         public const string Name = "Sail";
-        public const string Version = "0.5.12";
+        public const string Version = "0.5.14";
         internal static ManualLogSource L;
         internal static Harmony H;
         internal static ConfigEntry<float> GustStrength, SquallsPerHour, WhiteSquallsPer100Hours, HeelScale, CarryWay, TackLegMinutes, TackConfirmSeconds, MinTackKn, HelmLagSeconds, SailPatienceSeconds, CloseHauledMargin, SetSeconds, FurlSeconds, WindShadowMax;
-        internal static ConfigEntry<bool> SinkGuardOn, AllMessages, TestMenu, WindArrow, PlayerBeatAssist, PlayerTackWearAssist, AiSailAssist;
+        internal static ConfigEntry<bool> FineTextures, SinkGuardOn, AllMessages, TestMenu, WindArrow, PlayerBeatAssist, PlayerTackWearAssist, AiSailAssist;
         internal static ConfigEntry<float> SinkGuardPitchFlood;
         internal static ConfigEntry<float> WindArrowPixels, CrewMinPixels;
         static string _logPath;
@@ -55,6 +55,7 @@ namespace Sail
             WindArrow = Config.Bind("Map", "WindArrow", true, "Draws on the battle map, beside each of your sailing ships, an arrow blowing the way the wind blows, with its speed in knots (gusts in brackets).");
             WindArrowPixels = Config.Bind("Map", "WindArrowPixels", 70f, "Length of the wind arrow on screen, in pixels (the same at any zoom).");
             CrewMinPixels = Config.Bind("Crew", "MinShipPixels", 300f, "Crew figures are drawn only when the ship is at least this many pixels long on screen.");
+            FineTextures = Config.Bind("Performance", "FineTextures", true, "Ships that come with a relief map: smaller copies of the textures for the distance, and the relief of planks, ropes and canvas.");
             TestMenu = Config.Bind("Debug", "TestMenu", false, "Developer tests in the right-click menu (white squall, dismasting). Leave off.");
             SinkGuardOn = Config.Bind("Physics", "SinkGuard", true, "0.5.8: refuse the game's own sinking check when a sound sailing ship (integrity >= 90 %, flooding < 5 %) spikes past 8 deg pitch or 70 deg roll for a moment at high time compression; set her upright and log it. Off = the game decides.");
             SinkGuardPitchFlood = Config.Bind("Physics", "SinkGuardPitchFlood", 30f, "0.5.10: the game sinks a ship pitching past 8 deg with any compartment flooded beyond minor (a few shot holes in the bow). Sailing ships are held up against that check until the total flooding reaches this percentage (the game itself sinks at 40 %).");

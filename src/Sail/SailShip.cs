@@ -110,6 +110,7 @@ namespace Sail
             if (p.EngineMaxKn <= 0f) p.EngineMaxKn = s._baseMaxKn;
             if (p.Galley) { s.OarKn = p.EngineMaxKn; s.SailsFurled = s.EngineOn; s.RigDown = true; }      // met under oars: her canvas is in
             s.FindLooks();
+            Paint.Ship(s.Unit);
             var vp = u._obp._visibleObjectsParent != null ? u._obp._visibleObjectsParent.transform : (u._obp._lod0Parent != null ? u._obp._lod0Parent.transform : null);
             if (vp != null && vp != ((Component)u).transform) { s._vis = vp; s._visRest = vp.localRotation; }
             s._legStart = GameTime.missionElapsedTime;
@@ -201,6 +202,7 @@ namespace Sail
                 if (hit) taken.Add(t);
             }
             Plugin.Log($"{Name}: model parts {_parts.Count} sails, {_yards.Count} yards, {_booms.Count} booms, {_mastParts.Count} mast parts, crew {_crewAloft.Count} aloft / {_crewYards.Count} yards / {_crewDeck.Count} deck{(_wheel != null ? ", wheel" : "")}");
+            FindFlags(all);
             RefreshAnchorParts();
             if (_parts.Count == 0)
             {
@@ -239,7 +241,7 @@ namespace Sail
                 string sails = string.Join(",", P.Groups.FindAll(g => g.State > 0.5f && g.Usable).ConvertAll(g => g.Name));
                 Plugin.Log($"{Name} t={now:0}s wind {BaseKn:0}->{TwsKn:0} kn TWA {Twa:0} ({(WindSide > 0 ? "stb" : "port")}) AWA {AwaDeg:0} | req {ReqKn:0.0} cap {CapKn:0.0} wanted {Unit.Compartments?.WantedVelocityInKnots:0.0} real {Unit._velocityInKnots:0.0} kn | heel model {Phi * Phys.Deg:0.0} shown {_visHeel:0.0} roll {roll:0.0} | leeway {LeewayDeg:0.0} | {Man}{(BearingAway ? " bearing away" : "")} order {_logOrder:0} aim {_logAim:0} beat {_beatSide} engine {(EngineOn ? "on" : "off")} | sails: {sails}");
             }
-            Looks();
+            Looks(dt);
             Smoke();
         }
 
@@ -644,9 +646,9 @@ namespace Sail
         }
 
         // ---------------------------------------------------------------- looks
-        void Looks()
+        void Looks(float dt)
         {
-            if (RigDown) { CrewLooks(Quaternion.identity); return; }
+            if (RigDown) { FlagLooks(dt, Quaternion.identity); CrewLooks(Quaternion.identity); return; }
             // yards braced to the apparent wind: square to it running, sharp up (35°) close-hauled; lee yardarms aft
             float brace = Mathf.Clamp((180f - AwaDeg) * 0.35f, 0f, 35f) * -WindSide;
             var turn = Quaternion.AngleAxis(brace, Vector3.up);
@@ -680,6 +682,7 @@ namespace Sail
                 if (t.gameObject.activeSelf != on) t.gameObject.SetActive(on);
             }
             foreach (var (t, mast, n) in _yardMast) { bool on = !((n >= 2 || P.Galley) && _lostMasts.Contains(mast)); if (t.gameObject.activeSelf != on) t.gameObject.SetActive(on); }
+            FlagLooks(dt, swing);
             CrewLooks(turn);
         }
 
