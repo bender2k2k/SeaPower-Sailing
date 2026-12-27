@@ -161,6 +161,7 @@ namespace Sail
                 if (Inside(t)) continue;
                 string n = t.name.ToLowerInvariant();
                 if (TakeCrew(t, n, At)) { taken.Add(t); continue; }
+                if (TakeBoat(t, n, At)) { taken.Add(t); continue; }
                 bool hit = false;
                 foreach (var g in P.Groups)
                 {
@@ -203,6 +204,7 @@ namespace Sail
             }
             Plugin.Log($"{Name}: model parts {_parts.Count} sails, {_yards.Count} yards, {_booms.Count} booms, {_mastParts.Count} mast parts, crew {_crewAloft.Count} aloft / {_crewYards.Count} yards / {_crewDeck.Count} deck{(_wheel != null ? ", wheel" : "")}");
             FindFlags(all);
+            CheckBoats();
             RefreshAnchorParts();
             if (_parts.Count == 0)
             {

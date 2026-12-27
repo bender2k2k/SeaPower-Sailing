@@ -92,7 +92,7 @@ namespace Sail
             switch (s.Job)
             {
                 case SailShip.BoatJob.None:
-                    if (!s.Anchored && !s.Aground && !s.HasSweeps) m.Add(Item("Boats: tow her (in a calm)", s.TowWithBoats));
+                    if (!s.Anchored && !s.Aground && !s.HasSweeps && s.BoatsReady > 0) m.Add(Item(s.BoatsReady == 1 ? "Boat: tow her (in a calm)" : "Boats: tow her (in a calm)", s.TowWithBoats));
                     if (!s.Anchored && s.BoatsReady > 0) m.Add(Item(s.Aground ? "Boats: kedge her off (toward the deep water)" : "Boats: kedge her ahead", () => s.Kedge()));
                     break;
                 case SailShip.BoatJob.Towing:

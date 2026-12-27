@@ -8,6 +8,7 @@
   <ItemGroup>
     <Compile Include="Anchor.cs" />
     <Compile Include="BattleDamage.cs" />
+    <Compile Include="BoatLooks.cs" />
     <Compile Include="Boats.cs" />
     <Compile Include="Crew.cs" />
     <Compile Include="Flags.cs" />

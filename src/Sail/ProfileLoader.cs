@@ -98,7 +98,15 @@ namespace Sail
             p.WettedArea = F(get, "WettedArea", 0f); p.Prismatic = F(get, "Prismatic", 0f); p.Roughness = F(get, "HullRoughness", p.Roughness); p.FormFactor = F(get, "FormFactor", p.FormFactor);
             p.LateralArea = F(get, "LateralArea", 0f); p.HullLift = F(get, "HullLift", p.HullLift); p.Windage = F(get, "Windage", 0f); p.TurningCircle = F(get, "TurningCircle", p.TurningCircle);
             p.Anchors = (int)F(get, "Anchors", p.DispT >= 300f ? 2f : 1f); p.CableM = F(get, "CableM", p.DispT >= 500f ? 200f : 150f); p.AnchorHoldKn = F(get, "AnchorHoldKn", 40f); p.WeighSec = F(get, "WeighSec", 90f); p.SpringSec = F(get, "SpringSec", 240f); p.GroundPoundPower = F(get, "GroundPoundPower", 1.6f);
-            p.Boats = (int)F(get, "Boats", p.DispT < 800f ? 2f : p.DispT < 2500f ? 3f : 4f); p.BoatOars = (int)F(get, "BoatOars", 12f); p.BoatLowerSec = F(get, "BoatLowerSec", 300f); p.BoatLenM = F(get, "BoatLenM", p.DispT < 800f ? 8f : 9.5f);
+            p.BoatLowerSec = F(get, "BoatLowerSec", 300f);
+            for (int i = 1; i <= 12; i++)
+            {   // Boat1=<submodel> | length | beam | depth | draught | lies in boat n | oars or motor | stern bench | transom | x:y:z of each thole, ...
+                string line = get("Boat" + i); if (string.IsNullOrWhiteSpace(line)) break;
+                var a = line.Split('|'); if (a.Length < 9) { Plugin.Log($"{name}: Boat{i} needs at least 9 fields"); break; }
+                var b = new BoatSpec { Part = a[0].Trim(), L = Num(a[1]), B = Num(a[2]), D = Num(a[3]), Draft = Num(a[4]), On = (int)Num(a[5]), Motor = a[6].Trim().Equals("motor", StringComparison.OrdinalIgnoreCase), SeatZ = Num(a[7]), SternZ = Num(a[8]) };
+                if (a.Length > 9) foreach (var q in a[9].Split(',')) { var c = q.Split(':'); if (c.Length == 3) b.Oars.Add(new Vector3(Num(c[0]), Num(c[1]), Num(c[2]))); }
+                p.BoatList.Add(b);
+            }
             p.Galley = (get("Galley") ?? "").Trim().Equals("true", StringComparison.OrdinalIgnoreCase);
             p.EngineDefaultOn = (get("EngineDefault") ?? "").Trim().Equals("on", StringComparison.OrdinalIgnoreCase);
             string gz = get("GZ");

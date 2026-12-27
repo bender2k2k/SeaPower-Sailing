@@ -1,4 +1,4 @@
-# Sailing (Sail plugin 0.5.14) for Sea Power
+# Sailing (Sail plugin 0.5.15) for Sea Power
 
 Source code: https://github.com/bender2k2k/SeaPower-Sailing
 
@@ -167,13 +167,11 @@ Studding sails also come in by themselves when an enemy is within `ApproachRange
 | `WeighSec` | time to weigh an anchor with a full crew | 90 |
 | `SpringSec` | time to get a spring on the cable | 240 |
 | `GroundPoundPower` | damage of each blow when aground in a sea | 1.6 |
-| `Boats` | boats she can hoist out | 2 / 3 / 4 by size |
-| `BoatOars` | oars per boat | 12 |
-| `BoatLowerSec` | time to hoist out a boat | 300 |
-| `BoatLenM` | boat length (m) | 8 or 9.5 |
+| `Boat1` … `Boat12` | her boats, one line each (0.5.15, see below) | none: she has no boats |
+| `BoatLowerSec` | time to hoist out her boats | 300 |
 
 Model objects: `Anchor_stowed_<n>` (shown at the cathead while the anchor is not down) and `Anchor_cable_<n>` (shown
-while it is down). The boats are drawn by the plugin.
+while it is down).
 
 **Missions.** `Anchored=True` in a unit's section starts her at anchor.
 
@@ -200,6 +198,31 @@ New members for other plugins: `ClearForAction` (strike studding sails), `Anchor
 - Tacking is easier: quicker turn in stays, headsails aback swing the bow; missed stays only below 0.6 kn after 30 s.
 - Waypoint tolerance = 0.6 x turning circle x length, 120-450 m.
 - Boats: none in the water at the start; the AI hoists them out after 2 minutes of calm (< 3 kn) and recalls them after 30 s of breeze (> 5 kn). Kedging off: the kedge goes toward the deep water at the longest range (250-45 m) where it holds.
+
+### New in 0.5.15: her own boats
+
+The boats that tow and kedge are the ones on her deck or in her davits. They leave their places one after the other when they are hoisted out (those that lie in another boat first), row with their own oars and men, and go back when they are hoisted in. A boat shot to pieces is gone. **A ship that lists no boats cannot be towed by boats nor kedge.** The old keys `Boats`, `BoatOars` and `BoatLenM` are no longer read.
+
+One line for each boat in `[Sail]`; lengths in metres, heights above the boat's keel:
+
+`Boat1=<submodel> | length | beam | depth | draught afloat | lies in boat n (0: no) | oars or motor | height of the stern bench | height of the transom | x:y:z of each thole, ...`
+
+(x to starboard, y forward of amidships, z up). Each thole is one oar and one man, and a coxswain comes with them; a motor boat has no tholes, a crew of three, and pulls about as much as sixty oars.
+
+Submodels of the ship (all of them ordinary meshes of her OBJ):
+
+| Name | What it is |
+|---|---|
+| `Boat_<n>` | the boat in her place aboard. Origin amidships on the keel, bow along +Z |
+| `Boat_gear_<n>` | what lies in her there: oars, mast, breakers (optional) |
+| `Boat_chocks` | what stays on the deck when the boats are away (optional) |
+| `Boatman_0` … `Boatman_7` | one oarsman of the starboard side at eight instants of the stroke, seated at the origin and looking along +Z; same mesh, same order of the vertices |
+| `Boatman_8` | the same man resting on his oar |
+| `Boatman_cox` | the coxswain, looking forward |
+| `Boat_oar` | an oar: thole at the origin, loom along -X, blade along +X, the outboard part 1 m long (the plugin stretches it) |
+| `Boat_rudder` | rudder and tiller for a boat 1 m deep; origin at the top of the transom |
+
+The men, the oar and the rudder are patterns that the plugin copies: put them inside the hull, where nobody sees them without the plugin. The picture of the men holds four tiles side by side: three oarsmen (the mesh uses the first) and the coxswain.
 
 ### New in 0.5.14: colours in the wind
 

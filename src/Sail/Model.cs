@@ -40,6 +40,18 @@ namespace Sail
         public bool Usable => !Torn && EffArea > 0.01f;
     }
 
+    /// <summary>One of the ship's boats: a submodel of hers, origin amidships on the keel, bow along +Z.</summary>
+    public class BoatSpec
+    {
+        public string Part = "";                          // the submodel on her deck
+        public float L = 8f, B = 2f, D = 0.9f, Draft = 0.3f; // metres; Draft: water she draws afloat, above her keel
+        public int On;                                    // she lies in boat n of the list (1..); 0: on her own chocks or in davits
+        public bool Motor;
+        public float SeatZ = 0.6f, SternZ = 1f;           // height of the stern bench and of the top of the transom
+        public List<Vector3> Oars = new List<Vector3>();  // the tholes: x to starboard, y forward, z above the keel
+        public int Men => Motor ? 3 : Oars.Count + 1;
+    }
+
     /// <summary>Hull, stability and rig of one sailing ship (the [Sail] profile).</summary>
     public class Profile
     {
@@ -58,7 +70,8 @@ namespace Sail
         public bool Galley;
         public float CloseHauledDeg = 65f; // closest true wind angle the plugin will sail on
         public int Anchors = 2; public float CableM = 200f, AnchorHoldKn = 40f, WeighSec = 90f, SpringSec = 240f, GroundPoundPower = 1.6f;
-        public int Boats = 0, BoatOars = 12; public float BoatLowerSec = 300f, BoatLenM = 0f;   // boats (Boats.cs): 0 = by her size   // ground tackle (Anchor.cs)
+        // ground tackle (Anchor.cs)
+        public List<BoatSpec> BoatList = new List<BoatSpec>(); public float BoatLowerSec = 300f;   // her boats (Boats.cs); none listed: none aboard
         public int Teams = 3;
         public int Complement = 0;          // men on board (0: a quarter of the displacement in tons)
         public float SideInches = 0f;       // thickness of her side at the gun deck, inches (0: Broadside estimates it from the displacement)
